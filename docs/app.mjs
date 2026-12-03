@@ -1,0 +1,98 @@
+import {simulate} from "./simulation.mjs";
+import {parsePriceCsv} from "./price-csv.mjs";
+const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF"};
+const seriesByAsset = new Map();
+const byId = id => document.getElementById(id);
+const yen = new Intl.NumberFormat("ja-JP", {style: "currency", currency: "JPY"});
+const percent = new Intl.NumberFormat("ja-JP", {style: "percent", minimumFractionDigits: 2});
+let currentRows = [];
+
+function drawChart() {
+  if (!currentRows.length) return;
+  const canvas = byId("chart");
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (width < 100) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext("2d");
+  context.scale(scale, scale);
+  const left = width < 400 ? 66 : 88;
+  const right = width - 12;
+  const top = 14;
+  const bottom = height - 28;
+  const maximum = Math.max(...currentRows.flatMap(row => [row.paid, row.value]));
+  const x = i => left + i * (right - left) / Math.max(1, currentRows.length - 1);
+  const y = value => bottom - value * (bottom - top) / maximum;
+  const axis = new Intl.NumberFormat("ja-JP", {notation: "compact", maximumFractionDigits: 1});
+  context.font = "12px system-ui";
+  context.fillStyle = "#365469";
+  for (const ratio of [0, .25, .5, .75, 1]) {
+    const position = y(maximum * ratio);
+    context.strokeStyle = "#dbe6ea";
+    context.beginPath();
+    context.moveTo(left, position);
+    context.lineTo(right, position);
+    context.stroke();
+    context.fillText(axis.format(maximum * ratio) + "円", 2, position + 4);
+  }
+  for (const [key, color] of [["paid", "#8a5423"], ["value", "#087d6b"]]) {
+    context.strokeStyle = color;
+    context.lineWidth = 2.5;
+    context.beginPath();
+    currentRows.forEach((row, i) => context[i ? "lineTo" : "moveTo"](x(i), y(row[key])));
+    context.stroke();
+  }
+  context.fillText(currentRows[0].month, left, height - 6);
+  context.textAlign = "right";
+  context.fillText(currentRows.at(-1).month, right, height - 6);
+}
+
+function calculate(focus = false) {
+  const asset = byId("asset").value;
+  const count = Number(byId("period").value);
+  try {
+    const series = seriesByAsset.get(asset).slice(-count);
+    const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber);
+    byId("range").textContent = `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}`;
+    for (const key of ["paid", "profit", "value"]) byId(key).textContent = yen.format(result[key]);
+    byId("drawdown").textContent = percent.format(result.drawdown);
+    byId("history").replaceChildren(...result.rows.map(row => {
+      const tr = document.createElement("tr");
+      for (const value of [row.month, yen.format(row.price), yen.format(row.paid), yen.format(row.value)]) {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      }
+      return tr;
+    }));
+    currentRows = result.rows;
+    byId("results").hidden = false;
+    byId("error").hidden = true;
+    drawChart();
+    if (focus) byId("results-title").focus();
+  } catch (error) {
+    byId("error").textContent = error.message;
+    byId("error").hidden = false;
+  }
+}
+byId("settings").addEventListener("submit", event => {event.preventDefault(); calculate(true);});
+window.addEventListener("resize", drawChart);
+
+try {
+  await Promise.all(Object.keys(names).map(async asset => {
+    const response = await fetch(`./prices/${asset}.csv`);
+    if (!response.ok) throw Error();
+    const prices = parsePriceCsv(await response.text());
+    const rows = prices.map(({date, price}) => ({month: date.slice(0, 7), price}));
+    const months = Array.from({length: 12}, (_, offset) => "2025-" + String(offset + 1).padStart(2, "0"));
+    if (rows.length !== months.length || rows.some((row, index) => row.month !== months[index])) throw Error();
+    seriesByAsset.set(asset, rows);
+  }));
+  byId("calculate").disabled = false;
+  calculate();
+} catch {
+  byId("error").textContent = "サンプル価格を読み込めませんでした。ページを再読み込みしてください。";
+  byId("error").hidden = false;
+}

@@ -1,0 +1,14 @@
+:root {color-scheme:light; background:#f1f6fa; color:#112b42; font:1rem/1.6 system-ui,sans-serif; --accent:#065446; --line:#cbdbe2}
+*{box-sizing:border-box} body{margin:0} main{width:min(100% - 2rem,52rem);margin:auto;padding:clamp(1.25rem,5vw,3rem) 0}
+h1{font-size:clamp(2.1rem,8vw,4.2rem);line-height:1.09;margin:0;letter-spacing:-.03em} header p{margin:.7rem 0 1.15rem;color:#365469}
+form,section,details{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.4rem);margin-bottom:1rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem;align-items:end}
+label{display:grid;gap:.2rem;font-weight:650} input,select,button{min-height:44px;width:100%;border:1px solid #8aa5b0;border-radius:.55rem;padding:.5rem .65rem;font:inherit;color:inherit;background:#fff}
+button{background:var(--accent);color:white;border-color:var(--accent);font-weight:750;cursor:pointer} :focus-visible{outline:3px solid #087d6b;outline-offset:2px}
+h2{margin:0;font-size:1.4rem} #range{margin:.3rem 0 .8rem} .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:0}
+.metrics div{border:1px solid var(--line);border-radius:.65rem;padding:.6rem;background:#f4f9f7} dt{font-size:.88rem} dd{margin:0;font-weight:800;font-size:clamp(1rem,4.4vw,1.7rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+figure{margin:1.25rem 0} figcaption,summary{font-weight:750} .legend{display:flex;gap:.8rem;flex-wrap:wrap;margin:.35rem 0;font-size:.88rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.24rem;margin-right:.35rem;vertical-align:middle;background:#087d6b}
+.legend span+span::before{background:#8a5423} canvas{display:block;width:100%;height:230px}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap} th,td{padding:.5rem;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+#error{grid-column:1/-1;color:#912438;margin:0} details ul{padding-inline-start:1.25rem}
