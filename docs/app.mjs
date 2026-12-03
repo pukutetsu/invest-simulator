@@ -1,4 +1,4 @@
-import {simulate} from "./simulation.mjs";
+import {simulate} from "./simulation.mjs?v=4";
 import {parsePriceCsv} from "./price-csv.mjs";
 const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF"};
 const seriesByAsset = new Map();
@@ -13,6 +13,7 @@ for (let rate = 0; rate <= 100; rate++) {
 }
 rateSelect.addEventListener("change", () => {
   byId("asset").disabled = rateSelect.value !== "";
+  byId("interest-method").disabled = rateSelect.value === "";
 });
 
 function drawChart() {
@@ -66,27 +67,29 @@ function calculate(focus = false) {
   const count = byId("period").valueAsNumber;
   const isFixedRate = rateSelect.value !== "";
   const annualRate = Number(rateSelect.value);
+  const isSimple = isFixedRate && byId("interest-method").value === "simple";
   try {
     const sample = seriesByAsset.get(asset);
     const growth = 1 + annualRate / 100;
     const series = isFixedRate ? Array.from({length: count}, (_, offset) => ({
       month: `${offset + 1}か月目`,
-      price: 100 * growth ** (offset / 12),
+      price: isSimple ? 100 : 100 * growth ** (offset / 12),
     })) : count <= sample.length ? sample.slice(-count) : Array.from({length: count}, (_, offset) => {
       const sampleRow = sample[offset % sample.length];
       const year = Number(sampleRow.month.slice(0, 4)) + Math.floor(offset / sample.length);
       return {month: year + sampleRow.month.slice(4), price: sampleRow.price};
     });
-    const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber);
+    const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber,
+      isSimple ? annualRate / 1200 : undefined);
     const period = `${count.toLocaleString("ja-JP")}か月`;
     byId("range").textContent = isFixedRate
-      ? `年率${annualRate}％（固定） / ${period}`
+      ? `年率${annualRate}％（${isSimple ? "単利" : "複利"}） / ${period}`
       : `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}（${period}）`;
     for (const key of ["paid", "profit", "value"]) byId(key).textContent = yen.format(result[key]);
     byId("drawdown").textContent = percent.format(result.drawdown);
     byId("history").replaceChildren(...result.rows.map(row => {
       const tr = document.createElement("tr");
-      for (const value of [row.month, yen.format(row.price), yen.format(row.paid), yen.format(row.value)]) {
+      for (const value of [row.month, row.price === null ? "—" : yen.format(row.price), yen.format(row.paid), yen.format(row.value)]) {
         const td = document.createElement("td");
         td.textContent = value;
         tr.append(td);

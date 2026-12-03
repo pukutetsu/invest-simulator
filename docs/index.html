@@ -6,13 +6,14 @@
 <meta name="description" content="架空の価格データで毎月の積立投資をシミュレーション。">
 <title>積立投資シミュレーター</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs?v=3"></script>
+<script type="module" src="app.mjs?v=4"></script>
 </head>
 <body><main>
 <header><h1>積立投資<br>シミュレーター</h1><p>毎月同じ金額を買い付けた場合の損益と下落を、架空の価格で確認できます。</p></header>
 <form id="settings">
   <label>運用利率（年率）<select id="annual-rate" aria-describedby="rate-help"><option value="">サンプル価格で計算</option></select></label>
-  <p id="rate-help">利率を選ぶと、毎月一定の割合で価格が変動する複利計算になります。</p>
+  <p id="rate-help">利率を選ぶと、複利と単利を切り替えられます。</p>
+  <label>利息の計算方法<select id="interest-method" disabled><option value="compound">複利</option><option value="simple">単利</option></select></label>
   <label>対象<select id="asset"><option value="stock">株式（架空）</option><option value="crypto">暗号資産（架空）</option><option value="etf">非レバレッジ指数連動ETF（架空）</option></select></label>
   <label>毎月の予算（円）<input type="number" id="budget" min="1" max="100000000" step="1" value="10000" required inputmode="numeric"></label>
   <label>買付手数料（％）<input type="number" id="fee" min="0" max="10" step=".01" value=".20" required inputmode="decimal"></label>
@@ -43,6 +44,7 @@
     <li>月に1回、その月の計算上の価格で現物を購入します。毎月の予算から買付手数料を引き、端数口数まで購入します。</li>
     <li>損益は、最後の月の評価額から、手数料を含む累計投資額を引いた金額です。売却、税金、配当・分配金は計算に含めていません。</li>
     <li>最大下落率は、追加資金の影響を除いた運用指数の高値からの最大下落です。観測できるのは各月の価格と買付手数料の影響です。</li>
+    <li>固定年率の複利は、元本とそれまでの利息に対して毎月利息がつきます。単利は、手数料を引いた各月の元本だけに、年率を12で割った月利で利息がつきます。評価額はその月の積立直後の金額です。</li>
     <li>価格はすべて架空です。実際の取引や口座連携はありません。</li>
   </ul>
 </details>
