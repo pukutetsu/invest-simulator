@@ -7,6 +7,14 @@ const yen = new Intl.NumberFormat("ja-JP", {style: "currency", currency: "JPY"})
 const percent = new Intl.NumberFormat("ja-JP", {style: "percent", minimumFractionDigits: 2});
 let currentRows = [];
 
+const rateSelect = byId("annual-rate");
+for (let rate = 0; rate <= 100; rate++) {
+  rateSelect.add(new Option(`${rate}％`, String(rate)));
+}
+rateSelect.addEventListener("change", () => {
+  byId("asset").disabled = rateSelect.value !== "";
+});
+
 function drawChart() {
   if (!currentRows.length) return;
   const canvas = byId("chart");
@@ -35,7 +43,9 @@ function drawChart() {
     context.moveTo(left, position);
     context.lineTo(right, position);
     context.stroke();
-    context.fillText(axis.format(maximum * ratio) + "円", 2, position + 4);
+    const amount = maximum * ratio;
+    const label = amount >= 1e16 ? amount.toExponential(1) : axis.format(amount);
+    context.fillText(label + "円", 2, position + 4);
   }
   for (const [key, color] of [["paid", "#8a5423"], ["value", "#087d6b"]]) {
     context.strokeStyle = color;
@@ -54,15 +64,24 @@ function drawChart() {
 function calculate(focus = false) {
   const asset = byId("asset").value;
   const count = byId("period").valueAsNumber;
+  const isFixedRate = rateSelect.value !== "";
+  const annualRate = Number(rateSelect.value);
   try {
     const sample = seriesByAsset.get(asset);
-    const series = count <= sample.length ? sample.slice(-count) : Array.from({length: count}, (_, offset) => {
+    const growth = 1 + annualRate / 100;
+    const series = isFixedRate ? Array.from({length: count}, (_, offset) => ({
+      month: `${offset + 1}か月目`,
+      price: 100 * growth ** (offset / 12),
+    })) : count <= sample.length ? sample.slice(-count) : Array.from({length: count}, (_, offset) => {
       const sampleRow = sample[offset % sample.length];
       const year = Number(sampleRow.month.slice(0, 4)) + Math.floor(offset / sample.length);
       return {month: year + sampleRow.month.slice(4), price: sampleRow.price};
     });
     const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber);
-    byId("range").textContent = `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}（${count.toLocaleString("ja-JP")}か月）`;
+    const period = `${count.toLocaleString("ja-JP")}か月`;
+    byId("range").textContent = isFixedRate
+      ? `年率${annualRate}％（固定） / ${period}`
+      : `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}（${period}）`;
     for (const key of ["paid", "profit", "value"]) byId(key).textContent = yen.format(result[key]);
     byId("drawdown").textContent = percent.format(result.drawdown);
     byId("history").replaceChildren(...result.rows.map(row => {
