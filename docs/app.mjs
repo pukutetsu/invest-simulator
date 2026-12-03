@@ -45,17 +45,24 @@ function drawChart() {
     context.stroke();
   }
   context.fillText(currentRows[0].month, left, height - 6);
-  context.textAlign = "right";
-  context.fillText(currentRows.at(-1).month, right, height - 6);
+  if (currentRows.length > 1) {
+    context.textAlign = "right";
+    context.fillText(currentRows.at(-1).month, right, height - 6);
+  }
 }
 
 function calculate(focus = false) {
   const asset = byId("asset").value;
-  const count = Number(byId("period").value);
+  const count = byId("period").valueAsNumber;
   try {
-    const series = seriesByAsset.get(asset).slice(-count);
+    const sample = seriesByAsset.get(asset);
+    const series = count <= sample.length ? sample.slice(-count) : Array.from({length: count}, (_, offset) => {
+      const sampleRow = sample[offset % sample.length];
+      const year = Number(sampleRow.month.slice(0, 4)) + Math.floor(offset / sample.length);
+      return {month: year + sampleRow.month.slice(4), price: sampleRow.price};
+    });
     const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber);
-    byId("range").textContent = `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}`;
+    byId("range").textContent = `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}（${count.toLocaleString("ja-JP")}か月）`;
     for (const key of ["paid", "profit", "value"]) byId(key).textContent = yen.format(result[key]);
     byId("drawdown").textContent = percent.format(result.drawdown);
     byId("history").replaceChildren(...result.rows.map(row => {
