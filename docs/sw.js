@@ -1,9 +1,9 @@
-const cacheName = "invest-simulator-app-v1";
+const cacheName = "invest-simulator-app-v2";
 const assets = [
-  "./", "./index.html", "./style.css", "./app.mjs?v=7", "./price-csv.mjs", "./simulation.mjs?v=7",
+  "./", "./index.html", "./style.css", "./app.mjs?v=8", "./price-csv.mjs", "./simulation.mjs?v=7",
   "./manifest.webmanifest", "./install.js", "./vendor/xlsx.mini.min.js", "./icons/icon-180.png",
   "./icons/icon-192.png", "./icons/icon-512.png", "./prices/stock.csv", "./prices/crypto.csv",
-  "./prices/etf.csv", "./prices/index.csv",
+  "./prices/etf.csv", "./prices/index.csv", "./prices/us-stock.csv", "./prices/europe-stock.csv",
 ];
 
 self.addEventListener("install", event => {

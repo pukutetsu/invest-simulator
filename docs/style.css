@@ -12,3 +12,5 @@ figure{margin:1.25rem 0} figcaption,summary{font-weight:750} .legend{display:fle
 .legend span+span::before{background:#8a5423} canvas{display:block;width:100%;height:230px}
 .table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap} th,td{padding:.5rem;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
 #error{grid-column:1/-1;color:#912438;margin:0} details ul{padding-inline-start:1.25rem}
+
+label:has(#auto-export){display:flex;align-items:center;gap:.5rem} #auto-export{width:1.2rem;min-height:1.2rem;margin:0}

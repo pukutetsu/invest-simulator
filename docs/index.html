@@ -11,7 +11,7 @@
 <script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
-<script type="module" src="app.mjs?v=7"></script>
+<script type="module" src="app.mjs?v=8"></script>
 </head>
 <body><main>
 <header><h1>積立投資<br>シミュレーター</h1><p>毎月同じ金額を買い付けた場合の損益と下落を、架空の価格で確認できます。</p></header>
@@ -24,7 +24,7 @@
   <label>運用利率（年率）<select id="annual-rate" aria-describedby="rate-help"><option value="">サンプル価格で計算</option></select></label>
   <p id="rate-help">利率を選ぶと、複利と単利を切り替えられます。</p>
   <label>利息の計算方法<select id="interest-method" disabled><option value="compound">複利</option><option value="simple">単利</option></select></label>
-  <label>対象<select id="asset"><option value="stock">株式（架空）</option><option value="crypto">暗号資産（架空）</option><option value="etf">非レバレッジ指数連動ETF（架空）</option><option value="index">インデックス（指数・架空）</option></select></label>
+  <label>対象<select id="asset"><option value="stock">株式（架空）</option><option value="crypto">暗号資産（架空）</option><option value="etf">非レバレッジ指数連動ETF（架空）</option><option value="us-stock">米国株式（架空）</option><option value="europe-stock">欧州株式（架空）</option><option value="index">インデックス（指数・架空）</option></select></label>
   <label>毎月の予算（円）<input type="number" id="budget" min="1" max="100000000" step="1" value="10000" required inputmode="numeric"></label>
   <label>買付手数料（％）<input type="number" id="fee" min="0" max="10" step=".00001" value=".20" required inputmode="decimal"></label>
   <label>運用管理費用／信託報酬（年率％）<input type="number" id="management" min="0" max="99.99999" step=".00001" value="0" required inputmode="decimal"></label>
@@ -32,6 +32,7 @@
   <label>年間運用益の税率（％）<input type="number" id="tax-rate" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
   <label>積立期間（か月）<input type="number" id="period" min="1" max="1200" step="1" value="12" required inputmode="numeric" aria-describedby="period-help"></label>
   <p id="period-help">1〜1,200か月（100年）。12か月を超える場合は、同じ12か月分の架空価格を繰り返します。</p>
+  <label><input type="checkbox" id="auto-export">計算するボタンでExcelも保存</label>
   <button id="calculate" disabled>計算する</button><p id="error" role="alert" hidden></p>
 </form>
 <section id="results" aria-labelledby="results-title" hidden>
@@ -49,6 +50,7 @@
   <button type="button" id="export">スプレッドシートを保存（.xlsx）</button>
   <figure>
     <figcaption>評価額と累計投資額の推移</figcaption>
+    <label>グラフの集計<select id="chart-unit"><option value="month">月次</option><option value="year">年次</option></select></label>
     <p class="legend"><span>評価額</span><span>累計投資額</span></p>
     <canvas id="chart" role="img" aria-label="評価額と累計投資額の推移。詳細は月ごとの明細にあります。"></canvas>
   </figure>

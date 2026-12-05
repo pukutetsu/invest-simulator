@@ -1,6 +1,6 @@
 import {simulate} from "./simulation.mjs?v=7";
 import {parsePriceCsv} from "./price-csv.mjs";
-const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF", index: "インデックス（指数）"};
+const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF", index: "インデックス（指数）", "us-stock": "米国株式", "europe-stock": "欧州株式"};
 const seriesByAsset = new Map();
 const byId = id => document.getElementById(id);
 const yen = new Intl.NumberFormat("ja-JP", {style: "currency", currency: "JPY"});
@@ -18,6 +18,9 @@ rateSelect.addEventListener("change", () => {
 
 function drawChart() {
   if (!currentRows.length) return;
+  const rows = byId("chart-unit").value === "year"
+    ? currentRows.filter((_, index) => (index + 1) % 12 === 0 || index === 0 || index === currentRows.length - 1)
+    : currentRows;
   const canvas = byId("chart");
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -52,13 +55,18 @@ function drawChart() {
     context.strokeStyle = color;
     context.lineWidth = 2.5;
     context.beginPath();
-    currentRows.forEach((row, i) => context[i ? "lineTo" : "moveTo"](x(i), y(row[key])));
+    rows.forEach((row, i) => context[i ? "lineTo" : "moveTo"](x(currentRows.indexOf(row)), y(row[key])));
+    if (rows.length === 1) {
+      context.fillStyle = color;
+      context.arc(x(0), y(rows[0][key]), 3, 0, Math.PI * 2);
+      context.fill();
+    }
     context.stroke();
   }
-  context.fillText(currentRows[0].month, left, height - 6);
-  if (currentRows.length > 1) {
+  context.fillText(rows[0].month, left, height - 6);
+  if (rows.length > 1) {
     context.textAlign = "right";
-    context.fillText(currentRows.at(-1).month, right, height - 6);
+    context.fillText(rows.at(-1).month, right, height - 6);
   }
 }
 
@@ -124,21 +132,41 @@ function calculate(focus = false) {
     byId("error").hidden = true;
     drawChart();
     if (focus) byId("results-title").focus();
+    return true;
   } catch (error) {
     byId("error").textContent = error.message;
     byId("error").hidden = false;
   }
 }
-byId("settings").addEventListener("submit", event => {event.preventDefault(); calculate(true);});
+const settings = byId("settings");
+let refreshTimer;
+function recalculate() {
+  clearTimeout(refreshTimer);
+  if (!byId("calculate").disabled && settings.checkValidity()) calculate();
+}
+settings.addEventListener("input", event => {
+  if (event.target.id === "period") {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(recalculate, 180);
+  }
+});
+settings.addEventListener("change", recalculate);
+settings.addEventListener("submit", event => {
+  event.preventDefault();
+  clearTimeout(refreshTimer);
+  if (calculate(true) && byId("auto-export").checked) exportWorkbook();
+});
+byId("chart-unit").addEventListener("change", drawChart);
 window.addEventListener("resize", drawChart);
-byId("export").addEventListener("click", () => {
+function exportWorkbook() {
   const spreadsheet = globalThis.XLSX;
   const workbook = spreadsheet.utils.book_new();
   for (const [name, rows] of workbookData) {
     spreadsheet.utils.book_append_sheet(workbook, spreadsheet.utils.aoa_to_sheet(rows), name);
   }
   spreadsheet.writeFile(workbook, "積立投資シミュレーション.xlsx");
-});
+}
+byId("export").addEventListener("click", exportWorkbook);
 
 try {
   await Promise.all(Object.keys(names).map(async asset => {
