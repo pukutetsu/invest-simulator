@@ -22,11 +22,11 @@
 <script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
-<script type="module" src="app.mjs?v=9"></script>
+<script type="module" src="app.mjs?v=10"></script>
 </head>
 <body><main>
 <nav class="languages" aria-label="Language"><a href="./" lang="ja">日本語</a> <a href="en/" lang="en" aria-current="page">English</a></nav>
-<header><h1>Monthly<br>Investment Simulator</h1><p>See how a regular monthly investment might grow or fall using simulated prices. Amounts are in Japanese yen (JPY).</p></header>
+<header><h1>Monthly<br>Investment Simulator</h1><p>See how a regular monthly investment might grow or fall using simulated prices. Amounts are in U.S. dollars (USD).</p></header>
 <details>
   <summary>Install on your home screen</summary>
   <p>On iPhone, use the Safari Share menu and choose Add to Home Screen. On Android, use the Chrome menu and choose Install app or Add to Home screen.</p>
@@ -37,7 +37,7 @@
   <p id="rate-help">Choose a rate to switch between compound and simple interest.</p>
   <label>Interest method<select id="interest-method" disabled><option value="compound">Compound interest</option><option value="simple">Simple interest</option></select></label>
   <label>Asset<select id="asset"><option value="stock">Stocks (simulated)</option><option value="crypto">Crypto (simulated)</option><option value="etf">Non-leveraged index ETF (simulated)</option><option value="us-stock">U.S. stocks (simulated)</option><option value="europe-stock">European stocks (simulated)</option><option value="index">Market index (simulated)</option></select></label>
-  <label>Monthly contribution (JPY)<input type="number" id="budget" min="1" max="100000000" step="1" value="10000" required inputmode="numeric"></label>
+  <label>Monthly contribution (USD, $)<input type="number" id="budget" min="0.01" max="100000000" step="0.01" value="100" required inputmode="decimal"></label>
   <label>Purchase fee (%)<input type="number" id="fee" min="0" max="10" step=".00001" value=".20" required inputmode="decimal"></label>
   <label>Annual management fee (%)<input type="number" id="management" min="0" max="99.99999" step=".00001" value="0" required inputmode="decimal"></label>
   <label>Redemption fee (%)<input type="number" id="redemption" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
@@ -76,8 +76,24 @@
     <li>The annual management fee is converted to a monthly rate and applied to the existing balance. Every 12 months, the model taxes positive gains only, after subtracting the opening balance and that year’s contributions. Tax is deducted from the portfolio. For a final partial year, the tax rate is prorated by months divided by 12. The redemption fee is deducted at the end. Dividends and distributions are excluded.</li>
     <li>Max drawdown is the largest drop from the peak of an investment index that adjusts for contributions. It reflects monthly prices, purchase fees, management fees and modeled taxes.</li>
     <li>Compound interest accrues monthly on principal and prior interest. Simple interest accrues only on each net contribution, at the annual rate divided by 12. Portfolio value is measured just after each contribution.</li>
-    <li>All prices are fictional. The calculator uses your tax assumptions and does not place orders or connect to financial accounts.</li>
+    <li>All prices are fictional and modeled in USD. Amounts are not currency conversions. The calculator uses your tax assumptions and does not place orders or connect to financial accounts.</li>
   </ul>
+</details>
+
+<details id="feedback"><summary>Usage analytics and feedback</summary>
+  <p>If you opt in, we count page opens, calculations and Excel downloads by day, language, screen-size band and the social channel shown in the share link. The analytics do not receive your contributions, simulation results or name. You can opt out at any time.</p>
+  <p>The operator reads feedback to improve the simulator. Please omit contact details and personal information. Usage totals are kept for 90 days and feedback for 180 days. Hosting providers may keep connection logs.</p>
+  <p id="feedback-pending">Analytics and feedback are being prepared.</p>
+  <div id="feedback-controls" hidden>
+    <label class="check-line"><input type="checkbox" id="analytics-consent">Opt in to usage analytics</label>
+    <form id="feedback-form">
+      <label>Topic<select name="topic"><option value="usage">Ease of use</option><option value="calculation">Calculations</option><option value="chart">Charts or Excel</option><option value="feature">Feature request</option><option value="other">Other</option></select></label>
+      <label>Feedback (up to 600 characters)<textarea name="message" rows="4" maxlength="600" required></textarea></label>
+      <button type="submit">Send feedback</button>
+      <p id="feedback-status" role="status"></p>
+    </form>
+    <p><a id="privacy-contact" hidden>Contact the operator</a></p>
+  </div>
 </details>
 </main></body>
 </html>

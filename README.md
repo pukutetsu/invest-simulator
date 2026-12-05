@@ -52,7 +52,7 @@ GitHub Pagesの公開URLをSafariまたはChromeで開き、ブラウザーの�
 
 ## English version
 
-**Monthly Investment Simulator** is a free mobile-friendly tool for exploring how monthly contributions, fees and taxes affect your results. Compare compound and simple returns, see drawdowns, and export your results to Excel. It runs in your browser, uses fictional prices and shows amounts in Japanese yen (JPY).
+**Monthly Investment Simulator** is a free mobile-friendly tool for exploring how monthly contributions, fees and taxes affect your results. Compare compound and simple returns, see drawdowns, and export your results to Excel. It runs in your browser, uses fictional prices and shows amounts in U.S. dollars (USD). The Japanese edition uses JPY. The simulated prices are denominated in the selected edition’s currency.
 
 [Open in English](https://pukutetsu.github.io/invest-simulator/en/)
 
