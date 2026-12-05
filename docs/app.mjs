@@ -1,18 +1,18 @@
-import {simulate} from "./simulation.mjs?v=4";
+import {simulate} from "./simulation.mjs?v=5";
 import {parsePriceCsv} from "./price-csv.mjs";
-const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF"};
+const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF", index: "インデックス（指数）"};
 const seriesByAsset = new Map();
 const byId = id => document.getElementById(id);
 const yen = new Intl.NumberFormat("ja-JP", {style: "currency", currency: "JPY"});
 const percent = new Intl.NumberFormat("ja-JP", {style: "percent", minimumFractionDigits: 2});
 let currentRows = [];
+let exportRows = [];
 
 const rateSelect = byId("annual-rate");
 for (let rate = 0; rate <= 100; rate++) {
   rateSelect.add(new Option(`${rate}％`, String(rate)));
 }
 rateSelect.addEventListener("change", () => {
-  byId("asset").disabled = rateSelect.value !== "";
   byId("interest-method").disabled = rateSelect.value === "";
 });
 
@@ -79,13 +79,18 @@ function calculate(focus = false) {
       const year = Number(sampleRow.month.slice(0, 4)) + Math.floor(offset / sample.length);
       return {month: year + sampleRow.month.slice(4), price: sampleRow.price};
     });
-    const result = simulate(series, byId("budget").valueAsNumber, byId("fee").valueAsNumber,
-      isSimple ? annualRate / 1200 : undefined);
+    const budget = byId("budget").valueAsNumber;
+    const buyFee = byId("fee").valueAsNumber;
+    const management = byId("management").valueAsNumber;
+    const redemption = byId("redemption").valueAsNumber;
+    const taxRate = byId("tax-rate").valueAsNumber;
+    const result = simulate(series, budget, buyFee, isSimple ? annualRate / 1200 : undefined,
+      {management, redemption, taxRate});
     const period = `${count.toLocaleString("ja-JP")}か月`;
     byId("range").textContent = isFixedRate
-      ? `年率${annualRate}％（${isSimple ? "単利" : "複利"}） / ${period}`
+      ? `${names[asset]} / 年率${annualRate}％（${isSimple ? "単利" : "複利"}） / ${period}`
       : `${names[asset]}（架空） / ${series[0].month}〜${series.at(-1).month}（${period}）`;
-    for (const key of ["paid", "profit", "value"]) byId(key).textContent = yen.format(result[key]);
+    for (const key of ["paid", "profit", "value", "retained", "tax", "net"]) byId(key).textContent = yen.format(result[key]);
     byId("drawdown").textContent = percent.format(result.drawdown);
     byId("history").replaceChildren(...result.rows.map(row => {
       const tr = document.createElement("tr");
@@ -97,6 +102,16 @@ function calculate(focus = false) {
       return tr;
     }));
     currentRows = result.rows;
+    exportRows = [
+      ["計算条件", byId("range").textContent],
+      ["月額（円）", budget], ["期間（か月）", count], ["買付手数料（％）", buyFee],
+      ["運用管理費用（年率％）", management], ["留保額率（％）", redemption], ["税率（％）", taxRate],
+      ["累計投資額（円）", result.paid], ["解約前評価額（円）", result.value],
+      ["留保額（円）", result.retained], ["税額（円）", result.tax], ["受取額（円）", result.net],
+      ["費用・税引後損益（円）", result.profit], ["最大下落率（％）", result.drawdown * 100],
+      [], ["月", "計算上の価格", "累計投資額（円）", "評価額（円）", "月次運用管理費用（円）"],
+      ...result.rows.map(row => [row.month, row.price, row.paid, row.value, row.managementFee]),
+    ];
     byId("results").hidden = false;
     byId("error").hidden = true;
     drawChart();
@@ -108,6 +123,17 @@ function calculate(focus = false) {
 }
 byId("settings").addEventListener("submit", event => {event.preventDefault(); calculate(true);});
 window.addEventListener("resize", drawChart);
+byId("export").addEventListener("click", () => {
+  const csv = exportRows.map(row => row.map(value =>
+    typeof value === "number" ? value : '"' + String(value ?? "").replaceAll('"', '""') + '"'
+  ).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {type: "text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "積立投資シミュレーション.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 try {
   await Promise.all(Object.keys(names).map(async asset => {

@@ -6,7 +6,7 @@
 <meta name="description" content="架空の価格データで毎月の積立投資をシミュレーション。">
 <title>積立投資シミュレーター</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs?v=4"></script>
+<script type="module" src="app.mjs?v=5"></script>
 </head>
 <body><main>
 <header><h1>積立投資<br>シミュレーター</h1><p>毎月同じ金額を買い付けた場合の損益と下落を、架空の価格で確認できます。</p></header>
@@ -14,9 +14,12 @@
   <label>運用利率（年率）<select id="annual-rate" aria-describedby="rate-help"><option value="">サンプル価格で計算</option></select></label>
   <p id="rate-help">利率を選ぶと、複利と単利を切り替えられます。</p>
   <label>利息の計算方法<select id="interest-method" disabled><option value="compound">複利</option><option value="simple">単利</option></select></label>
-  <label>対象<select id="asset"><option value="stock">株式（架空）</option><option value="crypto">暗号資産（架空）</option><option value="etf">非レバレッジ指数連動ETF（架空）</option></select></label>
+  <label>対象<select id="asset"><option value="stock">株式（架空）</option><option value="crypto">暗号資産（架空）</option><option value="etf">非レバレッジ指数連動ETF（架空）</option><option value="index">インデックス（指数・架空）</option></select></label>
   <label>毎月の予算（円）<input type="number" id="budget" min="1" max="100000000" step="1" value="10000" required inputmode="numeric"></label>
-  <label>買付手数料（％）<input type="number" id="fee" min="0" max="10" step=".01" value=".20" required inputmode="decimal"></label>
+  <label>買付手数料（％）<input type="number" id="fee" min="0" max="10" step=".00001" value=".20" required inputmode="decimal"></label>
+  <label>運用管理費用／信託報酬（年率％）<input type="number" id="management" min="0" max="99.99999" step=".00001" value="0" required inputmode="decimal"></label>
+  <label>信託財産留保額（解約時・％）<input type="number" id="redemption" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
+  <label>運用益の税率（％）<input type="number" id="tax-rate" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
   <label>積立期間（か月）<input type="number" id="period" min="1" max="1200" step="1" value="12" required inputmode="numeric" aria-describedby="period-help"></label>
   <p id="period-help">1〜1,200か月（100年）。12か月を超える場合は、同じ12か月分の架空価格を繰り返します。</p>
   <button id="calculate" disabled>計算する</button><p id="error" role="alert" hidden></p>
@@ -26,10 +29,14 @@
   <p id="range"></p>
   <dl class="metrics">
     <div><dt>累計投資額</dt><dd id="paid"></dd></div>
-    <div><dt>手数料込みの損益</dt><dd id="profit"></dd></div>
+    <div><dt>費用・税引後の損益</dt><dd id="profit"></dd></div>
     <div><dt>最大下落率</dt><dd id="drawdown"></dd></div>
-    <div><dt>最終評価額</dt><dd id="value"></dd></div>
+    <div><dt>解約前の最終評価額</dt><dd id="value"></dd></div>
+    <div><dt>信託財産留保額</dt><dd id="retained"></dd></div>
+    <div><dt>運用益の税額</dt><dd id="tax"></dd></div>
+    <div><dt>解約時の受取額</dt><dd id="net"></dd></div>
   </dl>
+  <button type="button" id="export">結果をCSVで保存（表計算用）</button>
   <figure>
     <figcaption>評価額と累計投資額の推移</figcaption>
     <p class="legend"><span>評価額</span><span>累計投資額</span></p>
@@ -42,8 +49,8 @@
 <details><summary>計算の前提</summary>
   <ul>
     <li>月に1回、その月の計算上の価格で現物を購入します。毎月の予算から買付手数料を引き、端数口数まで購入します。</li>
-    <li>損益は、最後の月の評価額から、手数料を含む累計投資額を引いた金額です。売却、税金、配当・分配金は計算に含めていません。</li>
-    <li>最大下落率は、追加資金の影響を除いた運用指数の高値からの最大下落です。観測できるのは各月の価格と買付手数料の影響です。</li>
+    <li>運用管理費用は年率から換算し、毎月、既存残高に適用します。最終月に全額解約する前提で、評価額から信託財産留保額を差し引き、累計投資額を上回る部分に税率を適用します。配当・分配金は含みません。</li>
+    <li>最大下落率は、追加資金の影響を除いた運用指数の高値からの最大下落です。観測できるのは各月の価格、買付手数料、運用管理費用の影響です。</li>
     <li>固定年率の複利は、元本とそれまでの利息に対して毎月利息がつきます。単利は、手数料を引いた各月の元本だけに、年率を12で割った月利で利息がつきます。評価額はその月の積立直後の金額です。</li>
     <li>価格はすべて架空です。実際の取引や口座連携はありません。</li>
   </ul>
