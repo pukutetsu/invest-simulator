@@ -1,4 +1,4 @@
-import {simulate} from "./simulation.mjs?v=5";
+import {simulate} from "./simulation.mjs?v=6";
 import {parsePriceCsv} from "./price-csv.mjs";
 const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF", index: "インデックス（指数）"};
 const seriesByAsset = new Map();
@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const yen = new Intl.NumberFormat("ja-JP", {style: "currency", currency: "JPY"});
 const percent = new Intl.NumberFormat("ja-JP", {style: "percent", minimumFractionDigits: 2});
 let currentRows = [];
-let exportRows = [];
+let workbookData;
 
 const rateSelect = byId("annual-rate");
 for (let rate = 0; rate <= 100; rate++) {
@@ -94,7 +94,7 @@ function calculate(focus = false) {
     byId("drawdown").textContent = percent.format(result.drawdown);
     byId("history").replaceChildren(...result.rows.map(row => {
       const tr = document.createElement("tr");
-      for (const value of [row.month, row.price === null ? "—" : yen.format(row.price), yen.format(row.paid), yen.format(row.value)]) {
+      for (const value of [row.month, row.price === null ? "—" : yen.format(row.price), yen.format(row.paid), yen.format(row.value), row.annualProfit === null ? "—" : yen.format(row.annualProfit), row.annualProfit === null ? "—" : yen.format(row.annualTax)]) {
         const td = document.createElement("td");
         td.textContent = value;
         tr.append(td);
@@ -102,16 +102,24 @@ function calculate(focus = false) {
       return tr;
     }));
     currentRows = result.rows;
-    exportRows = [
+    const summary = [
       ["計算条件", byId("range").textContent],
       ["月額（円）", budget], ["期間（か月）", count], ["買付手数料（％）", buyFee],
       ["運用管理費用（年率％）", management], ["留保額率（％）", redemption], ["税率（％）", taxRate],
       ["累計投資額（円）", result.paid], ["解約前評価額（円）", result.value],
       ["留保額（円）", result.retained], ["税額（円）", result.tax], ["受取額（円）", result.net],
       ["費用・税引後損益（円）", result.profit], ["最大下落率（％）", result.drawdown * 100],
-      [], ["月", "計算上の価格", "累計投資額（円）", "評価額（円）", "月次運用管理費用（円）"],
-      ...result.rows.map(row => [row.month, row.price, row.paid, row.value, row.managementFee]),
     ];
+    const history = [
+      ["月", "計算上の価格", "累計投資額（円）", "税引後評価額（円）", "月次運用管理費用（円）", "年間利益（円）", "年間税額（円）"],
+      ...result.rows.map(row => [row.month, row.price, row.paid, row.value, row.managementFee, row.annualProfit, row.annualTax]),
+    ];
+    const years = [
+      ["運用年", "締め月", "年間利益（円）", "年間税額（円）", "税引後残高（円）"],
+      ...result.rows.filter(row => row.annualProfit !== null)
+        .map((row, i) => [i + 1, row.month, row.annualProfit, row.annualTax, row.value]),
+    ];
+    workbookData = [["計算結果", summary], ["月ごとの明細", history], ["年間の税額", years]];
     byId("results").hidden = false;
     byId("error").hidden = true;
     drawChart();
@@ -124,15 +132,12 @@ function calculate(focus = false) {
 byId("settings").addEventListener("submit", event => {event.preventDefault(); calculate(true);});
 window.addEventListener("resize", drawChart);
 byId("export").addEventListener("click", () => {
-  const csv = exportRows.map(row => row.map(value =>
-    typeof value === "number" ? value : '"' + String(value ?? "").replaceAll('"', '""') + '"'
-  ).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {type: "text/csv;charset=utf-8"}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "積立投資シミュレーション.csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const spreadsheet = globalThis.XLSX;
+  const workbook = spreadsheet.utils.book_new();
+  for (const [name, rows] of workbookData) {
+    spreadsheet.utils.book_append_sheet(workbook, spreadsheet.utils.aoa_to_sheet(rows), name);
+  }
+  spreadsheet.writeFile(workbook, "積立投資シミュレーション.xlsx");
 });
 
 try {

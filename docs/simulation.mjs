@@ -13,6 +13,8 @@ export function simulate(series, budget, feePercent, simpleMonthlyRate, {managem
   const usesSimpleInterest = simpleMonthlyRate !== undefined;
   const contribution = budget - fee;
   let previousValue = 0;
+  let yearOpeningValue = 0;
+  let tax = 0;
   const monthlyRetention = (1 - management / 100) ** (1 / 12);
 
   function assess() {
@@ -32,14 +34,25 @@ export function simulate(series, budget, feePercent, simpleMonthlyRate, {managem
     }
     index *= 1 - fee / (prePurchaseValue + budget);
     assess();
-    units = (prePurchaseValue + contribution) / price;
-    previousValue = prePurchaseValue + contribution;
+    const valueBeforeTax = prePurchaseValue + contribution;
+    const paid = budget * (offset + 1);
+    let annualProfit = null;
+    let annualTax = 0;
+    if ((offset + 1) % 12 === 0) {
+      annualProfit = valueBeforeTax - yearOpeningValue - budget * 12;
+      annualTax = Math.max(0, annualProfit) * taxRate / 100;
+      index *= 1 - annualTax / valueBeforeTax;
+      assess();
+      tax += annualTax;
+      yearOpeningValue = valueBeforeTax - annualTax;
+    }
+    previousValue = valueBeforeTax - annualTax;
+    units = previousValue / price;
     previousPrice = price;
-    return {month, price: usesSimpleInterest ? null : price, paid: budget * (offset + 1), value: previousValue, managementFee};
+    return {month, price: usesSimpleInterest ? null : price, paid, value: previousValue, managementFee, annualProfit, annualTax};
   });
   const {paid, value} = rows.at(-1);
   const retained = value * redemption / 100;
-  const tax = Math.max(0, value - retained - paid) * taxRate / 100;
-  const net = value - retained - tax;
+  const net = value - retained;
   return {paid, value, profit: net - paid, retained, tax, net, drawdown, rows};
 }
