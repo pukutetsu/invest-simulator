@@ -1,4 +1,4 @@
-import {simulate} from "./simulation.mjs?v=6";
+import {simulate} from "./simulation.mjs?v=7";
 import {parsePriceCsv} from "./price-csv.mjs";
 const names = {stock: "株式", crypto: "暗号資産", etf: "非レバレッジ指数連動ETF", index: "インデックス（指数）"};
 const seriesByAsset = new Map();
@@ -111,13 +111,13 @@ function calculate(focus = false) {
       ["費用・税引後損益（円）", result.profit], ["最大下落率（％）", result.drawdown * 100],
     ];
     const history = [
-      ["月", "計算上の価格", "累計投資額（円）", "税引後評価額（円）", "月次運用管理費用（円）", "年間利益（円）", "年間税額（円）"],
+      ["月", "計算上の価格", "累計投資額（円）", "税引後評価額（円）", "月次運用管理費用（円）", "課税期間の利益（円）", "税額（円）"],
       ...result.rows.map(row => [row.month, row.price, row.paid, row.value, row.managementFee, row.annualProfit, row.annualTax]),
     ];
     const years = [
-      ["運用年", "締め月", "年間利益（円）", "年間税額（円）", "税引後残高（円）"],
+      ["運用年", "締め月", "対象月数", "期間利益（円）", "税額（円）", "税引後残高（円）"],
       ...result.rows.filter(row => row.annualProfit !== null)
-        .map((row, i) => [i + 1, row.month, row.annualProfit, row.annualTax, row.value]),
+        .map((row, i) => [i + 1, row.month, row.taxMonths, row.annualProfit, row.annualTax, row.value]),
     ];
     workbookData = [["計算結果", summary], ["月ごとの明細", history], ["年間の税額", years]];
     byId("results").hidden = false;

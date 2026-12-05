@@ -38,9 +38,11 @@ export function simulate(series, budget, feePercent, simpleMonthlyRate, {managem
     const paid = budget * (offset + 1);
     let annualProfit = null;
     let annualTax = 0;
-    if ((offset + 1) % 12 === 0) {
-      annualProfit = valueBeforeTax - yearOpeningValue - budget * 12;
-      annualTax = Math.max(0, annualProfit) * taxRate / 100;
+    const elapsedMonths = (offset + 1) % 12;
+    const taxMonths = elapsedMonths || 12;
+    if (elapsedMonths === 0 || offset === series.length - 1) {
+      annualProfit = valueBeforeTax - yearOpeningValue - budget * taxMonths;
+      annualTax = Math.max(0, annualProfit) * (taxRate / 100) * (taxMonths / 12);
       index *= 1 - annualTax / valueBeforeTax;
       assess();
       tax += annualTax;
@@ -49,7 +51,7 @@ export function simulate(series, budget, feePercent, simpleMonthlyRate, {managem
     previousValue = valueBeforeTax - annualTax;
     units = previousValue / price;
     previousPrice = price;
-    return {month, price: usesSimpleInterest ? null : price, paid, value: previousValue, managementFee, annualProfit, annualTax};
+    return {month, price: usesSimpleInterest ? null : price, paid, value: previousValue, managementFee, annualProfit, annualTax, taxMonths: annualProfit === null ? null : taxMonths};
   });
   const {paid, value} = rows.at(-1);
   const retained = value * redemption / 100;
