@@ -5,12 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="架空の価格データで毎月の積立投資をシミュレーション。">
 <title>積立投資シミュレーター</title>
+<meta name="theme-color" content="#065446">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
 <script type="module" src="app.mjs?v=7"></script>
 </head>
 <body><main>
 <header><h1>積立投資<br>シミュレーター</h1><p>毎月同じ金額を買い付けた場合の損益と下落を、架空の価格で確認できます。</p></header>
+<details>
+  <summary>ホーム画面からアプリとして使う</summary>
+  <p>iPhoneはSafariで共有メニューから「ホーム画面に追加」を選びます。AndroidはChromeのメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。</p>
+  <button type="button" id="install" hidden>アプリをインストール</button>
+</details>
 <form id="settings">
   <label>運用利率（年率）<select id="annual-rate" aria-describedby="rate-help"><option value="">サンプル価格で計算</option></select></label>
   <p id="rate-help">利率を選ぶと、複利と単利を切り替えられます。</p>
