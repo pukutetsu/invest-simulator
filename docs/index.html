@@ -15,7 +15,7 @@
 <script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
-<script type="module" src="app.mjs?v=10"></script>
+<script type="module" src="app.mjs?v=11"></script>
 </head>
 <body><main>
 <nav class="languages" aria-label="表示言語"><a href="./" lang="ja" aria-current="page">日本語</a> <a href="en/" lang="en">English</a></nav>
@@ -55,11 +55,12 @@
   <button type="button" id="export">スプレッドシートを保存（.xlsx）</button>
   <figure>
     <figcaption>評価額と累計投資額の推移</figcaption>
-    <label>グラフの集計<select id="chart-unit"><option value="month">月次</option><option value="year">年次</option></select></label>
+    <label>グラフの集計<select id="chart-unit"><option value="month">月次</option><option value="year">年次</option><option value="day">日次</option></select></label>
+    <p id="daily-note" hidden>日次では、各月の計算結果を翌月まで据え置いて表示します。固定年率の場合は2025年1月を仮の開始月にします。</p>
     <p class="legend"><span>評価額</span><span>累計投資額</span></p>
     <canvas id="chart" role="img" aria-label="評価額と累計投資額の推移。詳細は月ごとの明細にあります。"></canvas>
   </figure>
-  <details><summary>月ごとの明細</summary><div class="table-scroll" tabindex="0" role="region" aria-label="月ごとの明細">
+  <details><summary>月ごとの明細</summary><p><button type="button" id="export-monthly">月ごとの明細だけ保存（.xlsx）</button></p><div class="table-scroll" tabindex="0" role="region" aria-label="月ごとの明細">
     <table><thead><tr><th scope="col">月</th><th scope="col">計算上の価格</th><th scope="col">累計投資額</th><th scope="col">評価額</th><th scope="col">課税期間の利益</th><th scope="col">税額</th></tr></thead><tbody id="history"></tbody></table>
   </div></details>
 </section>

@@ -12,6 +12,7 @@ const money = new Intl.NumberFormat(locale, {style: "currency", currency: englis
 const percent = new Intl.NumberFormat(locale, {style: "percent", minimumFractionDigits: 2});
 let currentRows = [];
 let workbookData;
+let chartStartMonth;
 
 const rateSelect = byId("annual-rate");
 for (let rate = 0; rate <= 100; rate++) {
@@ -23,7 +24,10 @@ rateSelect.addEventListener("change", () => {
 
 function drawChart() {
   if (!currentRows.length) return;
-  const rows = byId("chart-unit").value === "year"
+  const unit = byId("chart-unit").value;
+  const daily = unit === "day";
+  byId("daily-note").hidden = !daily;
+  const rows = unit === "year"
     ? currentRows.filter((_, index) => (index + 1) % 12 === 0 || index === 0 || index === currentRows.length - 1)
     : currentRows;
   const canvas = byId("chart");
@@ -40,7 +44,11 @@ function drawChart() {
   const top = 14;
   const bottom = height - 28;
   const maximum = Math.max(...currentRows.flatMap(row => [row.paid, row.value]));
-  const x = i => left + i * (right - left) / Math.max(1, currentRows.length - 1);
+  // Daily view holds each monthly observation until the next purchase.
+  const monthDate = index => new Date(Date.UTC(chartStartMonth.year, chartStartMonth.month + index, 1));
+  const lastDay = new Date(monthDate(currentRows.length).getTime() - 86400000);
+  const duration = daily ? lastDay - monthDate(0) : Math.max(1, currentRows.length - 1);
+  const x = index => left + (daily ? monthDate(index) - monthDate(0) : index) * (right - left) / duration;
   const y = value => bottom - value * (bottom - top) / maximum;
   const axis = new Intl.NumberFormat(locale, {notation: "compact", maximumFractionDigits: 1});
   context.font = "12px system-ui";
@@ -60,18 +68,25 @@ function drawChart() {
     context.strokeStyle = color;
     context.lineWidth = 2.5;
     context.beginPath();
-    rows.forEach((row, i) => context[i ? "lineTo" : "moveTo"](x(currentRows.indexOf(row)), y(row[key])));
-    if (rows.length === 1) {
+    rows.forEach((row, i) => {
+      const position = x(daily ? i : currentRows.indexOf(row));
+      if (daily && i) context.lineTo(position, y(rows[i - 1][key]));
+      context[i ? "lineTo" : "moveTo"](position, y(row[key]));
+    });
+    if (daily) context.lineTo(right, y(rows.at(-1)[key]));
+    if (!daily && rows.length === 1) {
       context.fillStyle = color;
       context.arc(x(0), y(rows[0][key]), 3, 0, Math.PI * 2);
       context.fill();
     }
     context.stroke();
   }
-  context.fillText(rows[0].month, left, height - 6);
-  if (rows.length > 1) {
+  context.fillStyle = "#365469";
+  const dayLabel = date => date.toISOString().slice(0, 10);
+  context.fillText(daily ? dayLabel(monthDate(0)) : rows[0].month, left, height - 6);
+  if (daily || rows.length > 1) {
     context.textAlign = "right";
-    context.fillText(rows.at(-1).month, right, height - 6);
+    context.fillText(daily ? dayLabel(lastDay) : rows.at(-1).month, right, height - 6);
   }
 }
 
@@ -119,6 +134,8 @@ function calculate(focus = false) {
       return tr;
     }));
     currentRows = result.rows;
+    const [year, month] = isFixedRate ? [2025, 1] : series[0].month.split("-").map(Number);
+    chartStartMonth = {year, month: month - 1};
     const summary = [
       [t("計算条件", "Calculation settings"), byId("range").textContent],
       [t("月額（円）", "Monthly contribution (USD)"), budget], [t("期間（か月）", "Period (months)"), count], [t("買付手数料（％）", "Purchase fee (%)"), buyFee],
@@ -190,16 +207,22 @@ settings.addEventListener("submit", event => {
 });
 byId("chart-unit").addEventListener("change", drawChart);
 window.addEventListener("resize", drawChart);
-function exportWorkbook() {
+function exportWorkbook(monthlyOnly = false) {
+  if (!workbookData) return;
   const spreadsheet = globalThis.XLSX;
   const workbook = spreadsheet.utils.book_new();
-  for (const [name, rows] of workbookData) {
+  const sheets = monthlyOnly ? [workbookData[1]] : workbookData;
+  for (const [name, rows] of sheets) {
     spreadsheet.utils.book_append_sheet(workbook, spreadsheet.utils.aoa_to_sheet(rows), name);
   }
-  spreadsheet.writeFile(workbook, t("積立投資シミュレーション.xlsx", "monthly-investment-simulation.xlsx"));
+  const filename = monthlyOnly
+    ? t("月ごとの積立明細.xlsx", "monthly-investment-breakdown.xlsx")
+    : t("積立投資シミュレーション.xlsx", "monthly-investment-simulation.xlsx");
+  spreadsheet.writeFile(workbook, filename);
   recordUsage("export");
 }
-byId("export").addEventListener("click", exportWorkbook);
+byId("export").addEventListener("click", () => exportWorkbook());
+byId("export-monthly").addEventListener("click", () => exportWorkbook(true));
 
 try {
   await Promise.all(Object.keys(names).map(async asset => {

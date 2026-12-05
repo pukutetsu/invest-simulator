@@ -22,7 +22,7 @@
 <script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
-<script type="module" src="app.mjs?v=10"></script>
+<script type="module" src="app.mjs?v=11"></script>
 </head>
 <body><main>
 <nav class="languages" aria-label="Language"><a href="./" lang="ja">日本語</a> <a href="en/" lang="en" aria-current="page">English</a></nav>
@@ -62,11 +62,12 @@
   <button type="button" id="export">Download Excel (.xlsx)</button>
   <figure>
     <figcaption>Portfolio value and contributions over time</figcaption>
-    <label>Chart frequency<select id="chart-unit"><option value="month">Monthly</option><option value="year">Annual</option></select></label>
+    <label>Chart frequency<select id="chart-unit"><option value="month">Monthly</option><option value="year">Annual</option><option value="day">Daily</option></select></label>
+    <p id="daily-note" hidden>The daily chart holds each monthly result until the next month. Fixed-rate scenarios use January 2025 as an illustrative start.</p>
     <p class="legend"><span>Portfolio value</span><span>Total contributions</span></p>
     <canvas id="chart" role="img" aria-label="Portfolio value and contributions over time. See the monthly breakdown for details."></canvas>
   </figure>
-  <details><summary>Monthly breakdown</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Monthly breakdown">
+  <details><summary>Monthly breakdown</summary><p><button type="button" id="export-monthly">Download monthly breakdown only (.xlsx)</button></p><div class="table-scroll" tabindex="0" role="region" aria-label="Monthly breakdown">
     <table><thead><tr><th scope="col">Month</th><th scope="col">Model price</th><th scope="col">Total contributions</th><th scope="col">Portfolio value</th><th scope="col">Gain in tax period</th><th scope="col">Tax</th></tr></thead><tbody id="history"></tbody></table>
   </div></details>
 </section>
