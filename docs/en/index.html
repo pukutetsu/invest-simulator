@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore monthly investing with simulated prices, fees and taxes. A free mobile-friendly calculator with offline access and Excel export.">
+<title>Monthly Investment Simulator</title>
+<meta property="og:title" content="Monthly Investment Simulator">
+<meta property="og:description" content="A free phone-friendly simulator for monthly investing. Explore returns, drawdowns, fees and taxes, and export your results to Excel.">
+<meta property="og:url" content="https://pukutetsu.github.io/invest-simulator/en/">
+<meta property="og:image" content="https://pukutetsu.github.io/invest-simulator/icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://pukutetsu.github.io/invest-simulator/en/">
+<link rel="alternate" hreflang="ja" href="https://pukutetsu.github.io/invest-simulator/">
+<link rel="alternate" hreflang="en" href="https://pukutetsu.github.io/invest-simulator/en/">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#065446">
+<link rel="manifest" href="manifest-en.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<script defer src="install.js"></script>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/xlsx.mini.min.js"></script>
+<script type="module" src="app.mjs?v=9"></script>
+</head>
+<body><main>
+<nav class="languages" aria-label="Language"><a href="./" lang="ja">日本語</a> <a href="en/" lang="en" aria-current="page">English</a></nav>
+<header><h1>Monthly<br>Investment Simulator</h1><p>See how a regular monthly investment might grow or fall using simulated prices. Amounts are in Japanese yen (JPY).</p></header>
+<details>
+  <summary>Install on your home screen</summary>
+  <p>On iPhone, use the Safari Share menu and choose Add to Home Screen. On Android, use the Chrome menu and choose Install app or Add to Home screen.</p>
+  <button type="button" id="install" hidden>Install app</button>
+</details>
+<form id="settings">
+  <label>Annual return<select id="annual-rate" aria-describedby="rate-help"><option value="">Use sample prices</option></select></label>
+  <p id="rate-help">Choose a rate to switch between compound and simple interest.</p>
+  <label>Interest method<select id="interest-method" disabled><option value="compound">Compound interest</option><option value="simple">Simple interest</option></select></label>
+  <label>Asset<select id="asset"><option value="stock">Stocks (simulated)</option><option value="crypto">Crypto (simulated)</option><option value="etf">Non-leveraged index ETF (simulated)</option><option value="us-stock">U.S. stocks (simulated)</option><option value="europe-stock">European stocks (simulated)</option><option value="index">Market index (simulated)</option></select></label>
+  <label>Monthly contribution (JPY)<input type="number" id="budget" min="1" max="100000000" step="1" value="10000" required inputmode="numeric"></label>
+  <label>Purchase fee (%)<input type="number" id="fee" min="0" max="10" step=".00001" value=".20" required inputmode="decimal"></label>
+  <label>Annual management fee (%)<input type="number" id="management" min="0" max="99.99999" step=".00001" value="0" required inputmode="decimal"></label>
+  <label>Redemption fee (%)<input type="number" id="redemption" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
+  <label>Tax rate on annual gains (%)<input type="number" id="tax-rate" min="0" max="100" step=".00001" value="0" required inputmode="decimal"></label>
+  <label>Investment period (months)<input type="number" id="period" min="1" max="1200" step="1" value="12" required inputmode="numeric" aria-describedby="period-help"></label>
+  <p id="period-help">Choose 1 to 1,200 months (100 years). In sample-price mode, periods over 12 months repeat the same fictional year.</p>
+  <label><input type="checkbox" id="auto-export">Download Excel automatically when calculating</label>
+  <button id="calculate" disabled>Calculate</button><p id="error" role="alert" hidden></p>
+</form>
+<section id="results" aria-labelledby="results-title" hidden>
+  <h2 id="results-title" tabindex="-1">Simulation results</h2>
+  <p id="range"></p>
+  <dl class="metrics">
+    <div><dt>Total contributions</dt><dd id="paid"></dd></div>
+    <div><dt>Gain or loss after fees and tax</dt><dd id="profit"></dd></div>
+    <div><dt>Max drawdown</dt><dd id="drawdown"></dd></div>
+    <div><dt>Final value before redemption</dt><dd id="value"></dd></div>
+    <div><dt>Redemption fee</dt><dd id="retained"></dd></div>
+    <div><dt>Total estimated tax</dt><dd id="tax"></dd></div>
+    <div><dt>Net redemption proceeds</dt><dd id="net"></dd></div>
+  </dl>
+  <button type="button" id="export">Download Excel (.xlsx)</button>
+  <figure>
+    <figcaption>Portfolio value and contributions over time</figcaption>
+    <label>Chart frequency<select id="chart-unit"><option value="month">Monthly</option><option value="year">Annual</option></select></label>
+    <p class="legend"><span>Portfolio value</span><span>Total contributions</span></p>
+    <canvas id="chart" role="img" aria-label="Portfolio value and contributions over time. See the monthly breakdown for details."></canvas>
+  </figure>
+  <details><summary>Monthly breakdown</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Monthly breakdown">
+    <table><thead><tr><th scope="col">Month</th><th scope="col">Model price</th><th scope="col">Total contributions</th><th scope="col">Portfolio value</th><th scope="col">Gain in tax period</th><th scope="col">Tax</th></tr></thead><tbody id="history"></tbody></table>
+  </div></details>
+</section>
+<details><summary>How the calculation works</summary>
+  <ul>
+    <li>The model buys the asset once per month at that month’s price, using the contribution after the purchase fee. Fractional units are allowed.</li>
+    <li>The annual management fee is converted to a monthly rate and applied to the existing balance. Every 12 months, the model taxes positive gains only, after subtracting the opening balance and that year’s contributions. Tax is deducted from the portfolio. For a final partial year, the tax rate is prorated by months divided by 12. The redemption fee is deducted at the end. Dividends and distributions are excluded.</li>
+    <li>Max drawdown is the largest drop from the peak of an investment index that adjusts for contributions. It reflects monthly prices, purchase fees, management fees and modeled taxes.</li>
+    <li>Compound interest accrues monthly on principal and prior interest. Simple interest accrues only on each net contribution, at the annual rate divided by 12. Portfolio value is measured just after each contribution.</li>
+    <li>All prices are fictional. The calculator uses your tax assumptions and does not place orders or connect to financial accounts.</li>
+  </ul>
+</details>
+</main></body>
+</html>

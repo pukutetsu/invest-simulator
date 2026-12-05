@@ -14,3 +14,5 @@ figure{margin:1.25rem 0} figcaption,summary{font-weight:750} .legend{display:fle
 #error{grid-column:1/-1;color:#912438;margin:0} details ul{padding-inline-start:1.25rem}
 
 label:has(#auto-export){display:flex;align-items:center;gap:.5rem} #auto-export{width:1.2rem;min-height:1.2rem;margin:0}
+
+.languages{display:flex;justify-content:flex-end;gap:.75rem;margin-bottom:.6rem}.languages a{color:var(--accent);padding:.25rem .5rem}.languages a[aria-current=page]{font-weight:700;text-decoration:none}

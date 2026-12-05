@@ -49,3 +49,11 @@ GitHub Pagesの公開URLをSafariまたはChromeで開き、ブラウザーの�
 ## 公開版の更新
 
 期間の入力に合わせて、グラフ・計算結果・Excelの出力内容を更新します。積立の買付は毎月1回で、グラフは月次と年次の表示を切り替えられます。「計算するボタンでExcelも保存」を選ぶと、計算と一緒に保存します。米国株式と欧州株式の価格は円建ての架空データです。
+
+## English version
+
+**Monthly Investment Simulator** is a free mobile-friendly tool for exploring how monthly contributions, fees and taxes affect your results. Compare compound and simple returns, see drawdowns, and export your results to Excel. It runs in your browser, uses fictional prices and shows amounts in Japanese yen (JPY).
+
+[Open in English](https://pukutetsu.github.io/invest-simulator/en/)
+
+画面のHTMLを変更したときは `docs/index.html` と `docs/en/index.html` の両方を更新します。計算とグラフは同じ `docs/app.mjs` を使います。
