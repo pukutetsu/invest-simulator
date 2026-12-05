@@ -55,7 +55,7 @@
   <button type="button" id="export">スプレッドシートを保存（.xlsx）</button>
   <figure>
     <figcaption>評価額と累計投資額の推移</figcaption>
-    <label>グラフの集計<select id="chart-unit"><option value="month">月次</option><option value="year">年次</option><option value="day">日次</option></select></label>
+    <label>グラフの集計<select id="chart-unit"><option value="day">日次</option><option value="month" selected>月次</option><option value="year">年次</option></select></label>
     <p id="daily-note" hidden>日次では、各月の計算結果を翌月まで据え置いて表示します。固定年率の場合は2025年1月を仮の開始月にします。</p>
     <p class="legend"><span>評価額</span><span>累計投資額</span></p>
     <canvas id="chart" role="img" aria-label="評価額と累計投資額の推移。詳細は月ごとの明細にあります。"></canvas>

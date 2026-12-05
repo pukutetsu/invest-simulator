@@ -1,4 +1,4 @@
-const cacheName = "invest-simulator-app-v5";
+const cacheName = "invest-simulator-app-v6";
 const assets = [
   "./", "./index.html", "./style.css", "./app.mjs?v=11", "./price-csv.mjs", "./simulation.mjs?v=7",
   "./manifest.webmanifest", "./manifest-en.webmanifest", "./en/", "./en/index.html", "./install.js", "./feedback.mjs?v=1", "./feedback-config.mjs", "./vendor/xlsx.mini.min.js", "./icons/icon-180.png",

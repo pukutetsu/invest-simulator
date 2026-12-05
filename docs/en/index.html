@@ -62,7 +62,7 @@
   <button type="button" id="export">Download Excel (.xlsx)</button>
   <figure>
     <figcaption>Portfolio value and contributions over time</figcaption>
-    <label>Chart frequency<select id="chart-unit"><option value="month">Monthly</option><option value="year">Annual</option><option value="day">Daily</option></select></label>
+    <label>Chart frequency<select id="chart-unit"><option value="day">Daily</option><option value="month" selected>Monthly</option><option value="year">Annual</option></select></label>
     <p id="daily-note" hidden>The daily chart holds each monthly result until the next month. Fixed-rate scenarios use January 2025 as an illustrative start.</p>
     <p class="legend"><span>Portfolio value</span><span>Total contributions</span></p>
     <canvas id="chart" role="img" aria-label="Portfolio value and contributions over time. See the monthly breakdown for details."></canvas>
