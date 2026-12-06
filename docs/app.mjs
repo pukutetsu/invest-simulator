@@ -1,5 +1,5 @@
 import {simulate} from "./simulation.mjs?v=7";
-import {recordUsage} from "./feedback.mjs?v=2";
+import {recordUsage} from "./feedback.mjs?v=3";
 import {parsePriceCsv} from "./price-csv.mjs";
 const english = document.documentElement.lang === "en";
 const locale = english ? "en-US" : "ja-JP";

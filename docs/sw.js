@@ -1,7 +1,7 @@
-const cacheName = "invest-simulator-app-v7";
+const cacheName = "invest-simulator-app-v8";
 const assets = [
-  "./", "./index.html", "./style.css", "./app.mjs?v=12", "./price-csv.mjs", "./simulation.mjs?v=7",
-  "./manifest.webmanifest", "./manifest-en.webmanifest", "./en/", "./en/index.html", "./install.js", "./feedback.mjs?v=2", "./feedback-config.mjs", "./vendor/xlsx.mini.min.js", "./icons/icon-180.png",
+  "./", "./index.html", "./style.css", "./app.mjs?v=13", "./price-csv.mjs", "./simulation.mjs?v=7",
+  "./manifest.webmanifest", "./manifest-en.webmanifest", "./en/", "./en/index.html", "./install.js", "./feedback.mjs?v=3", "./feedback-config.mjs?v=1", "./vendor/xlsx.mini.min.js", "./icons/icon-180.png",
   "./icons/icon-192.png", "./icons/icon-512.png", "./prices/stock.csv", "./prices/crypto.csv",
   "./prices/etf.csv", "./prices/index.csv", "./prices/us-stock.csv", "./prices/europe-stock.csv",
 ];
