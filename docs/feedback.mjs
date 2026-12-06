@@ -1,4 +1,4 @@
-import {feedbackConfig} from "./feedback-config.mjs?v=1";
+import {feedbackConfig} from "./feedback-config.mjs?v=2";
 const {projectUrl, publishableKey, privacyContact} = feedbackConfig;
 const enabled = Boolean(projectUrl && publishableKey.startsWith("sb_publishable_") && privacyContact);
 const language = document.documentElement.lang === "en" ? "en" : "ja";
