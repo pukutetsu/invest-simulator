@@ -34,12 +34,11 @@ export function recordUsage(event) {
   }).catch(() => {});
 }
 
+if (privacyContact) document.getElementById("privacy-contact").href = privacyContact;
+
 if (enabled) {
   document.getElementById("feedback-controls").hidden = false;
   document.getElementById("feedback-pending").hidden = true;
-  const contact = document.getElementById("privacy-contact");
-  contact.href = privacyContact;
-  contact.hidden = false;
   try { allowed = localStorage.getItem(consentKey) === "yes"; } catch {}
   consent.checked = allowed;
   consent.addEventListener("change", () => {

@@ -22,7 +22,7 @@
 <script defer src="install.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/xlsx.mini.min.js"></script>
-<script type="module" src="app.mjs?v=11"></script>
+<script type="module" src="app.mjs?v=12"></script>
 </head>
 <body><main>
 <nav class="languages" aria-label="Language"><a href="./" lang="ja">日本語</a> <a href="en/" lang="en" aria-current="page">English</a></nav>
@@ -84,6 +84,8 @@
 <details id="feedback"><summary>Usage analytics and feedback</summary>
   <p>If you opt in, we count page opens, calculations and Excel downloads by day, language, screen-size band and the social channel shown in the share link. The analytics do not receive your contributions, simulation results or name. You can opt out at any time.</p>
   <p>The operator reads feedback to improve the simulator. Please omit contact details and personal information. Usage totals are kept for 90 days and feedback for 180 days. Hosting providers may keep connection logs.</p>
+  <p><a id="privacy-contact" href="https://forms.gle/5sfJyUk1ooJ5Vfxq9">Monthly Investment Simulator privacy inquiries</a></p>
+  <p>Start your message with “Monthly Investment Simulator” so the operator can identify the app. The shared form is in Japanese.</p>
   <p id="feedback-pending">Analytics and feedback are being prepared.</p>
   <div id="feedback-controls" hidden>
     <label class="check-line"><input type="checkbox" id="analytics-consent">Opt in to usage analytics</label>
@@ -93,7 +95,6 @@
       <button type="submit">Send feedback</button>
       <p id="feedback-status" role="status"></p>
     </form>
-    <p><a id="privacy-contact" hidden>Contact the operator</a></p>
   </div>
 </details>
 </main></body>

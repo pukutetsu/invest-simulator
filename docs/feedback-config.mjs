@@ -2,5 +2,5 @@
 export const feedbackConfig = {
   projectUrl: "",
   publishableKey: "",
-  privacyContact: "",
+  privacyContact: "https://forms.gle/5sfJyUk1ooJ5Vfxq9",
 };
