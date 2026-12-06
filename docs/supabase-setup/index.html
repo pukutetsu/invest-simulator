@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2つのアプリの問い合わせ・集計の設定</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body><main>
+<h1>2つのアプリの<br>保存先をつくる</h1>
+<p>積立投資シミュレーターと髪型フィット診断の利用集計と改善意見を保存する準備です。最初に1回だけ設定します。</p>
+<section>
+  <ol>
+    <li><a href="https://supabase.com/dashboard/projects">Supabase</a>を開き、ログインします。Freeと表示された組織で「New project」を押し、新しい専用プロジェクトを作ります。名前の例は「app-feedback」です。データベースのパスワードはご自身で保管してください。</li>
+    <li>Supabaseの新しいプロジェクトで、左側の「SQL Editor」から「New query」を押します。</li>
+    <li>下の「設定コードをコピー」を押します。Supabaseに戻り、白い入力欄に貼り付けて「Run」を押します。</li>
+    <li>プロジェクトの「Connect」または「Settings → API Keys」で、Project URLと「Publishable key」を確認します。チャットで共有する場合は、URLと <code>sb_publishable_</code> から始まる公開用キーだけを送ってください。</li>
+  </ol>
+  <p>設定コードは、2つのアプリの保存場所と、古くなったデータを自動で削除する設定を作ります。</p>
+  <button id="copy" type="button" disabled>設定コードをコピー</button>
+  <p id="status" role="status"></p>
+  <details><summary>設定コードを表示</summary>
+    <textarea id="code" aria-label="Supabaseの設定コード" rows="12" readonly style="width:100%"></textarea>
+    <p><a href="./setup.sql" download>設定コードをダウンロード</a></p>
+  </details>
+</section>
+<p><a href="../">積立投資シミュレーターに戻る</a></p>
+</main><script type="module">
+const button = document.getElementById("copy");
+const code = document.getElementById("code");
+const status = document.getElementById("status");
+try {
+  const response = await fetch("./setup.sql");
+  if (!response.ok) throw Error();
+  code.value = await response.text();
+  button.disabled = false;
+} catch {
+  status.textContent = "設定コードを読み込めませんでした。ページを再読み込みしてください。";
+}
+button.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(code.value);
+    status.textContent = "コピーしました。SupabaseのSQL Editorに貼り付けてください。";
+  } catch {
+    code.closest("details").open = true;
+    code.focus();
+    code.select();
+    status.textContent = "選択済みの設定コードをコピーしてください。";
+  }
+});
+</script></body></html>
